@@ -20,7 +20,6 @@ permissions:
 env:
   IMAGE_TAG_LIST: "texlive-image-tags"
   TEXLIVE_INSTALLER_IMAGE: "texlive-installer:latest"
-  DOCKERHUB_USER_NAME: "reitzig"
   # 2026-06-22 Seeing GPG signature validation errors when not setting a fixed mirror.
   # So, for now:
   CTAN_MIRROR: "http://ftp.fau.de/ctan"
@@ -40,34 +39,67 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Obtain Installer
         run: .github/scripts/build-installer-image.sh
-        # TODO: Can the separate jobs share this image?
-        # TODO: build daily? and push to Github registry? (--> catch APK upgrades)
       - name: "Build Test Image"
         run: .github/scripts/build-image.sh ${GITHUB_REF} minimal
       - name: "Test: Print version"
         run: docker run --rm $(head -n 1 "${IMAGE_TAG_LIST}") version
 
-  test-run-examples:
-    name: "Test: Run Usage Examples"
+  build-test-image:
+    name: "Build Test Image"
     runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.retag.outputs.tag }}
+    permissions:
+      packages: write
+    env:
+      REGISTRY: "ghcr.io"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Obtain Installer
         run: .github/scripts/build-installer-image.sh
-      - name: "Build Test Image"
-        run: .github/scripts/build-image.sh ${GITHUB_REF} base-luatex
-      - name: "Test: One-off build"
-        run: .github/scripts/run-example.sh $(head -n 1 "${IMAGE_TAG_LIST}") one-off-build
-      - name: "Test: Repeated build"
-        run: .github/scripts/run-example.sh $(head -n 1 "${IMAGE_TAG_LIST}") repeated-build
-      - name: "Test: Complex build"
-        run: .github/scripts/run-example.sh $(head -n 1 "${IMAGE_TAG_LIST}") complex-build
-      - name: "Test: Interactive build"
-        run: .github/scripts/run-example.sh $(head -n 1 "${IMAGE_TAG_LIST}") interactive-build
-      - name: "Test: Custom Image"
-        run: .github/scripts/run-example.sh $(head -n 1 "${IMAGE_TAG_LIST}") custom-image
-        # TODO: Can we repeat the same step for different inputs?
-        # TODO: Split into separate jobs so they can be run in parallel?
+      - name: Build Test Image
+        run: .github/scripts/build-image.sh ${{ github.sha }} base-luatex
+      - name: Tag image for GHCR
+        id: retag
+        run: |
+          tag="$(head -n 1 "${IMAGE_TAG_LIST}")"
+          ghcr_tag="${{ env.REGISTRY }}/${{ github.triggering_actor }}/${tag}"
+          docker tag "${tag}" "${ghcr_tag}"
+          echo "tag=${ghcr_tag}" >> "$GITHUB_OUTPUT"
+      - name: GHCR login
+        uses: docker/login-action@65b78e6e13532edd9afa3aa52ac7964289d1a9c1
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Push image to GHCR
+        run: docker push --quiet "${{ steps.retag.outputs.tag }}"
+      # TODO: aggressive cleanup policy
+
+  test-run-examples:
+    name: "Test: Run Usage Examples"
+    needs:
+      - build-test-image
+    runs-on: ubuntu-latest
+    permissions:
+      packages: read
+    strategy:
+      matrix:
+        test-case:
+          - name: "Test: One-off build"
+            id: one-off-build
+          - name: "Test: Repeated build"
+            id: repeated-build
+          - name: "Test: Complex build"
+            id: complex-build
+          - name: "Test: Interactive build"
+            id: interactive-build
+          - name: "Test: Custom Image"
+            id: custom-image
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: ${{ matrix.test-case.name }}
+        run: .github/scripts/run-example.sh "${{ needs.build-test-image.outputs.tag }}" ${{ matrix.test-case.id }}
 
   publish-release:
     name: Publish Images
@@ -78,6 +110,8 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/pre-') || startsWith(github.ref, 'refs/tags/release-')
     permissions:
       contents: write
+    env:
+      DOCKERHUB_USER_NAME: "reitzig"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Obtain Installer
