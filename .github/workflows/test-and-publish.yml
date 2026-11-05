@@ -67,7 +67,7 @@ jobs:
           docker tag "${tag}" "${ghcr_tag}"
           echo "tag=${ghcr_tag}" >> "$GITHUB_OUTPUT"
       - name: GHCR login
-        uses: docker/login-action@65b78e6e13532edd9afa3aa52ac7964289d1a9c1
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
         with:
           registry: ${{ env.REGISTRY }}
           username: ${{ github.actor }}
@@ -75,6 +75,48 @@ jobs:
       - name: Push image to GHCR
         run: docker push --quiet "${{ steps.retag.outputs.tag }}"
       # TODO: aggressive cleanup policy
+
+  scan-image:
+    name: "Scan Test Image"
+    needs:
+      - build-test-image
+    runs-on: ubuntu-latest
+    permissions:
+      packages: read
+      security-events: write
+    env:
+      SARIF_FILE: trivy-results.sarif
+      SUMMARY_FILE: trivy-summary.json
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Run Trivy and output SARIF
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          trivy-config: 'trivy.yaml'
+          hide-progress: true
+          image-ref: "${{ needs.build-test-image.outputs.tag }}"
+          format: 'sarif'
+          output: "${{ env.SARIF_FILE }}"
+          github-pat: "${{ secrets.GITHUB_TOKEN }}"
+
+      - name: Print scan result
+        run: |
+          jq < "${{ env.SARIF_FILE }}" \
+            '.runs.[].tool.driver.rules | map({ id: .id, description: .shortDescription.text, severity: .properties."security-severity" }) | sort_by(.severity) | reverse' \
+            > "${{ env.SUMMARY_FILE }}"
+          jq < "${{ env.SUMMARY_FILE }}"
+
+          echo -e "# Trivy Scan Summary\n\n| ID | Severity | Description |\n| --- | --- | --- |" >> $GITHUB_STEP_SUMMARY
+          jq -r < "${{ env.SUMMARY_FILE }}" \
+            '. | map("| " + .id + " | " + .severity + " | " + .description + " |") | .[]' \
+            >> $GITHUB_STEP_SUMMARY
+
+      - name: Upload Trivy scan results to GitHub Security
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
+        if: 'always()'
+        with:
+          sarif_file: "${{ env.SARIF_FILE }}"
 
   test-run-examples:
     name: "Test: Run Usage Examples"
