@@ -181,6 +181,8 @@ jobs:
           echo "title=${title}" >> $GITHUB_OUTPUT
       - name: Assemble release notes
         id: release-notes
+        # TODO: include actual changes
+        # TODO: include security note, if anything got fixed
         run: |
           .github/scripts/assemble-release-notes.sh \
             "${IMAGE_TAG_LIST}" \
