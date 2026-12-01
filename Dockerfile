@@ -16,6 +16,8 @@ ENV LIBGCC_VERSION="15.2.0-r5"
 ENV LIBPAPER_VERSION="2.2.6-r0"
 # renovate: datasource=repology depName=alpine_3_24/libpng versioning=loose
 ENV LIBPNG_VERSION="1.6.59-r0"
+# renovate: datasource=repology depName=alpine_3_24/libssl3 versioning=loose
+ENV LIBSSL3_VERSION="3.5.9-r2"
 # renovate: datasource=repology depName=alpine_3_24/gcc versioning=loose
 ENV LIBSTDCPP_VERSION="15.2.0-r5"
 # renovate: datasource=repology depName=alpine_3_24/libx11 versioning=loose
@@ -40,6 +42,7 @@ RUN apk --no-cache add \
     libgcc=${LIBGCC_VERSION} \
     libpaper=${LIBPAPER_VERSION} \
     libpng=${LIBPNG_VERSION} \
+    libssl3=${LIBSSL3_VERSION} \
     libstdc++=${LIBSTDCPP_VERSION} \
     libx11=${LIBX11_VERSION} \
     musl=${MUSL_VERSION} \
