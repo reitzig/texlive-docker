@@ -1,38 +1,38 @@
-FROM alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf AS texlive-installer
+FROM alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc AS texlive-installer
 
 SHELL ["/bin/sh", "-e", "-u", "-o", "pipefail", "-c"]
 
-# renovate: datasource=repology depName=alpine_3_24/bash versioning=loose
-ENV BASH_VERSION="5.3.9-r1"
-# renovate: datasource=repology depName=alpine_3_24/cairo versioning=loose
+# renovate: datasource=repology depName=alpine_3_25/bash versioning=loose
+ENV BASH_VERSION="5.3.9-r2"
+# renovate: datasource=repology depName=alpine_3_25/cairo versioning=loose
 ENV CAIRO_VERSION="1.18.4-r1"
-# renovate: datasource=repology depName=alpine_3_24/gpg versioning=loose
-ENV GPG_VERSION="2.4.9-r1"
-# renovate: datasource=repology depName=alpine_3_24/icu versioning=loose
-ENV ICU_LIBS_VERSION="78.1-r0"
-# renovate: datasource=repology depName=alpine_3_24/gcc versioning=loose
-ENV LIBGCC_VERSION="15.2.0-r5"
-# renovate: datasource=repology depName=alpine_3_24/libpaper versioning=loose
-ENV LIBPAPER_VERSION="2.2.6-r0"
-# renovate: datasource=repology depName=alpine_3_24/libpng versioning=loose
+# renovate: datasource=repology depName=alpine_3_25/gpg versioning=loose
+ENV GPG_VERSION="2.5.22-r0"
+# renovate: datasource=repology depName=alpine_3_25/icu versioning=loose
+ENV ICU_LIBS_VERSION="78.3-r0"
+# renovate: datasource=repology depName=alpine_3_25/gcc versioning=loose
+ENV LIBGCC_VERSION="15.2.0-r9"
+# renovate: datasource=repology depName=alpine_3_25/libpaper versioning=loose
+ENV LIBPAPER_VERSION="2.2.8-r0"
+# renovate: datasource=repology depName=alpine_3_25/libpng versioning=loose
 ENV LIBPNG_VERSION="1.6.59-r0"
-# renovate: datasource=repology depName=alpine_3_24/libssl3 versioning=loose
-ENV LIBSSL3_VERSION="3.5.9-r2"
-# renovate: datasource=repology depName=alpine_3_24/gcc versioning=loose
-ENV LIBSTDCPP_VERSION="15.2.0-r5"
-# renovate: datasource=repology depName=alpine_3_24/libx11 versioning=loose
+# renovate: datasource=repology depName=alpine_3_25/libssl3 versioning=loose
+ENV LIBSSL3_VERSION="3.5.10-r0"
+# renovate: datasource=repology depName=alpine_3_25/gcc versioning=loose
+ENV LIBSTDCPP_VERSION="15.2.0-r9"
+# renovate: datasource=repology depName=alpine_3_25/libx11 versioning=loose
 ENV LIBX11_VERSION="1.8.14-r0"
-# renovate: datasource=repology depName=alpine_3_24/musl versioning=loose
-ENV MUSL_VERSION="1.2.6-r3"
-# renovate: datasource=repology depName=alpine_3_24/perl versioning=loose
-ENV PERL_VERSION="5.42.3-r0"
-# renovate: datasource=repology depName=alpine_3_24/pixman versioning=loose
+# renovate: datasource=repology depName=alpine_3_25/musl versioning=loose
+ENV MUSL_VERSION="1.2.6-r7"
+# renovate: datasource=repology depName=alpine_3_25/perl versioning=loose
+ENV PERL_VERSION="5.44.0-r0"
+# renovate: datasource=repology depName=alpine_3_25/pixman versioning=loose
 ENV PIXMAN_VERSION="0.46.4-r0"
-# renovate: datasource=repology depName=alpine_3_24/wget versioning=loose
+# renovate: datasource=repology depName=alpine_3_25/wget versioning=loose
 ENV WGET_VERSION="1.25.0-r3"
-# renovate: datasource=repology depName=alpine_3_24/xz versioning=loose
-ENV XZ_VERSION="5.8.4-r0"
-# renovate: datasource=repology depName=alpine_3_24/zlib versioning=loose
+# renovate: datasource=repology depName=alpine_3_25/xz versioning=loose
+ENV XZ_VERSION="5.8.5-r0"
+# renovate: datasource=repology depName=alpine_3_25/zlib versioning=loose
 ENV ZLIB_VERSION="1.4-r0"
 RUN apk --no-cache add \
     bash=${BASH_VERSION} \
