@@ -63,7 +63,7 @@ jobs:
         id: retag
         run: |
           tag="$(head -n 1 "${IMAGE_TAG_LIST}")"
-          ghcr_tag="${{ env.REGISTRY }}/${{ github.triggering_actor }}/${tag}"
+          ghcr_tag="${{ env.REGISTRY }}/${{ github.repository_owner }}/${tag}"
           docker tag "${tag}" "${ghcr_tag}"
           echo "tag=${ghcr_tag}" >> "$GITHUB_OUTPUT"
       - name: GHCR login
