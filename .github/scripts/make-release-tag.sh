@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 
+# shellcheck source=.github/scripts/_shared_functions.sh
 source "$(dirname "${0}")/_shared_functions.sh"
 
 installer_image=${TEXLIVE_INSTALLER_IMAGE:-'texlive-installer:latest'}

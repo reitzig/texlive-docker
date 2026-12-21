@@ -8,6 +8,6 @@ image_tag_list="${1}"
 # TODO: include some form of changelog?
 
 echo -e "### Published images\n"
-for tag in $(grep -ve ':latest$' "${image_tag_list}"); do
+grep -ve ':latest$' "${image_tag_list}" | while IFS= read -r tag; do
     echo " - [${tag}](https://hub.docker.com/r/${tag%%:*})"
 done

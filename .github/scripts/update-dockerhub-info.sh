@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 
+# shellcheck source=.github/scripts/_shared_functions.sh
 source "$(dirname "${0}")/_shared_functions.sh"
 
 # TODO: It would be nicer to use the original action:

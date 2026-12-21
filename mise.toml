@@ -12,7 +12,10 @@ ctan_mirror = "http://ftp.fau.de/ctan"
 [tasks.lint-scripts]
 sources = ["**/*.sh"]
 outputs = { auto = true }
-run = "shellcheck **/*.sh"
+run = """
+  shopt -s globstar dotglob
+  shellcheck **/*.sh
+"""
 
 [tasks.lint-dockerfile]
 sources = ["Dockerfile"]
