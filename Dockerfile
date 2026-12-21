@@ -4,6 +4,8 @@ SHELL ["/bin/sh", "-e", "-u", "-o", "pipefail", "-c"]
 
 # renovate: datasource=repology depName=alpine_3_25/bash versioning=loose
 ENV BASH_VERSION="5.3.9-r2"
+# renovate: datasource=repology depName=alpine_3_25/busybox versioning=loose
+ENV BUSYBOX_VERSION="1.38.0-r13"
 # renovate: datasource=repology depName=alpine_3_25/cairo versioning=loose
 ENV CAIRO_VERSION="1.18.4-r1"
 # renovate: datasource=repology depName=alpine_3_25/gpg versioning=loose
@@ -36,6 +38,7 @@ ENV XZ_VERSION="5.8.5-r0"
 ENV ZLIB_VERSION="1.4-r0"
 RUN apk --no-cache add \
     bash=${BASH_VERSION} \
+    busybox=${BUSYBOX_VERSION} \
     cairo=${CAIRO_VERSION} \
     gpg=${GPG_VERSION} \
     icu-libs=${ICU_LIBS_VERSION} \
