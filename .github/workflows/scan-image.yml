@@ -1,4 +1,4 @@
-name: "Scan Latest"
+name: "Scan Image"
 on:
   schedule:
     - cron: '0 1 * * *' # every night; if a fix needs to be released, we want to know
@@ -8,30 +8,40 @@ on:
     paths:
       - 'Dockerfile'
       - 'profiles/*'
-  release:
-    types: ['released']
+  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  scan-latest:
+  scan-image:
     name: "Scan"
     runs-on: ubuntu-latest
     permissions:
       security-events: write
     env:
+      IMAGE_TAG_LIST: "texlive-image-tags"
+      TEXLIVE_INSTALLER_IMAGE: "texlive-installer:latest"
+      CTAN_MIRROR: "http://ftp.fau.de/ctan"
       SARIF_FILE: trivy-results.sarif
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Obtain Installer
+        run: .github/scripts/build-installer-image.sh
+      - name: Build Test Image
+        run: .github/scripts/build-image.sh ${{ github.sha }} minimal
+      - name: Capture Image Tag
+        id: tag
+        run: echo "tag=$(head -n 1 "${{ env.IMAGE_TAG_LIST }}")" >> "${GITHUB_OUTPUT}"
 
       - name: Run Trivy and output SARIF
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           trivy-config: 'trivy.yaml'
           hide-progress: true
-          image-ref: 'reitzig/texlive-base-luatex:latest'
+          image-ref: "${{ steps.tag.outputs.tag }}"
           format: 'sarif'
           output: "${{ env.SARIF_FILE }}"
           github-pat: "${{ secrets.GITHUB_TOKEN }}"

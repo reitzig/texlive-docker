@@ -42,7 +42,7 @@ jobs:
       - name: "Build Test Image"
         run: .github/scripts/build-image.sh ${GITHUB_REF} minimal
       - name: "Test: Print version"
-        run: docker run --rm $(head -n 1 "${IMAGE_TAG_LIST}") version
+        run: docker run --rm $(head -n 1 "${{ env.IMAGE_TAG_LIST }}") version
 
   build-test-image:
     name: "Build Test Image"
@@ -62,10 +62,10 @@ jobs:
       - name: Tag image for GHCR
         id: retag
         run: |
-          tag="$(head -n 1 "${IMAGE_TAG_LIST}")"
+          tag="$(head -n 1 "${{ env.IMAGE_TAG_LIST }}")"
           ghcr_tag="${{ env.REGISTRY }}/${{ github.repository_owner }}/${tag}"
           docker tag "${tag}" "${ghcr_tag}"
-          echo "tag=${ghcr_tag}" >> "$GITHUB_OUTPUT"
+          echo "tag=${ghcr_tag}" >> "${GITHUB_OUTPUT}"
       - name: GHCR login
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
         with:
@@ -75,39 +75,6 @@ jobs:
       - name: Push image to GHCR
         run: docker push --quiet "${{ steps.retag.outputs.tag }}"
       # TODO: aggressive cleanup policy
-
-  scan-image:
-    name: "Scan Test Image"
-    needs:
-      - build-test-image
-    runs-on: ubuntu-latest
-    permissions:
-      packages: read
-      security-events: write
-    env:
-      SARIF_FILE: trivy-results.sarif
-      SUMMARY_FILE: trivy-summary.json
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-
-      - name: Run Trivy and output SARIF
-        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
-        with:
-          trivy-config: 'trivy.yaml'
-          hide-progress: true
-          image-ref: "${{ needs.build-test-image.outputs.tag }}"
-          format: 'sarif'
-          output: "${{ env.SARIF_FILE }}"
-          github-pat: "${{ secrets.GITHUB_TOKEN }}"
-
-      - name: Print scan result
-        run: .github/scripts/summarize-sarif.sh "${{ env.SARIF_FILE }}" "${GITHUB_STEP_SUMMARY}"
-
-      - name: Upload Trivy scan results to GitHub Security
-        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
-        if: 'always()'
-        with:
-          sarif_file: "${{ env.SARIF_FILE }}"
 
   test-run-examples:
     name: "Test: Run Usage Examples"
@@ -162,7 +129,7 @@ jobs:
           docker login --username ${DOCKERHUB_USER_NAME} --password ${{ secrets.DOCKERHUB_ACCESS_TOKEN }}
           while IFS= read -r tag; do
              docker push "${tag}"
-          done <"${IMAGE_TAG_LIST}"
+          done <"${{ env.IMAGE_TAG_LIST }}"
           docker logout
       - name: Determine version
         id: release-version
@@ -176,16 +143,16 @@ jobs:
             title="Pre-${title}"
           fi
 
-          echo "version=${version}" >> $GITHUB_OUTPUT
-          echo "is_prerelease=${is_prerelease}" >> $GITHUB_OUTPUT
-          echo "title=${title}" >> $GITHUB_OUTPUT
+          echo "version=${version}" >> ${GITHUB_OUTPUT}
+          echo "is_prerelease=${is_prerelease}" >> ${GITHUB_OUTPUT}
+          echo "title=${title}" >> ${GITHUB_OUTPUT}
       - name: Assemble release notes
         id: release-notes
         # TODO: include actual changes
         # TODO: include security note, if anything got fixed
         run: |
           .github/scripts/assemble-release-notes.sh \
-            "${IMAGE_TAG_LIST}" \
+            "${{ env.IMAGE_TAG_LIST }}" \
             > release-notes.md
       - name: Create Github release
         id: create-gh-release
