@@ -25,7 +25,7 @@ ENV LIBSTDCPP_VERSION="15.2.0-r9"
 # renovate: datasource=repology depName=alpine_3_25/libx11 versioning=loose
 ENV LIBX11_VERSION="1.8.14-r0"
 # renovate: datasource=repology depName=alpine_3_25/musl versioning=loose
-ENV MUSL_VERSION="1.2.6-r7"
+ENV MUSL_VERSION="1.2.6-r9"
 # renovate: datasource=repology depName=alpine_3_25/perl versioning=loose
 ENV PERL_VERSION="5.44.0-r0"
 # renovate: datasource=repology depName=alpine_3_25/pixman versioning=loose
